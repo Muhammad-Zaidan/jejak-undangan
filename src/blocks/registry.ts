@@ -14,7 +14,7 @@ import { bottomNavConfig, NAV_TYPES } from "./nav";
 import { loveStoryConfig } from "./story";
 import { liveStreamConfig } from "./live";
 import { WATERMARK_TYPE, watermarkConfig } from "./watermark";
-import { rootConfig } from "./root";
+import { defaultRootProps, rootConfig } from "./root";
 
 export const components = {
   Cover: coverConfig,
@@ -68,7 +68,30 @@ export function sectionsOf(doc: Pick<Data, "content">): { id: string; type: stri
 export function ensureWatermark<D extends Pick<Data, "content">>(doc: D): D {
   const content = [...(doc.content ?? [])];
   const idx = content.findIndex((b) => b.type === WATERMARK_TYPE);
-  const mark = idx >= 0 ? content.splice(idx, 1)[0] : { type: WATERMARK_TYPE, props: { id: "watermark", ...watermarkConfig.defaultProps } };
+  const mark = idx >= 0 ? content.splice(idx, 1)[0] : { type: WATERMARK_TYPE, props: { id: "watermark", ...(watermarkConfig.defaultProps ?? {}) } };
   content.push(mark);
   return { ...doc, content };
+}
+
+const NESTED = new Set(["gaya", "animasi"]);
+
+/**
+ * Stored documents keep only what was set; this fills every block and the
+ * root with current defaults (so new fields work on old invitations), drops
+ * unknown block types and guarantees the watermark.
+ */
+export function normalizeDoc<D extends Data>(doc: D): D {
+  const comps = components as unknown as Record<string, { defaultProps?: Record<string, unknown> }>;
+  const content = (doc.content ?? [])
+    .filter((b) => b && b.type in comps)
+    .map((b) => {
+      const defs = comps[b.type].defaultProps ?? {};
+      const props: Record<string, unknown> = { ...defs, ...b.props };
+      for (const k of NESTED) {
+        if (defs[k] && typeof defs[k] === "object") props[k] = { ...(defs[k] as object), ...((b.props as Record<string, unknown>)[k] as object) };
+      }
+      return { ...b, props };
+    });
+  const rootProps = { ...defaultRootProps, ...((doc.root?.props ?? {}) as object) };
+  return ensureWatermark({ ...doc, root: { ...doc.root, props: rootProps }, content, zones: doc.zones ?? {} }) as D;
 }
