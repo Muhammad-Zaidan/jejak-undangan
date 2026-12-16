@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Store } from "@/store/types";
+import { isSampleId } from "@/templates/samples";
 
 export interface ApiResult {
   status: number;
@@ -36,6 +37,9 @@ async function published(store: Store, invitationId: string) {
 export async function postRsvp(store: Store, input: unknown): Promise<ApiResult> {
   const p = rsvpSchema.safeParse(input);
   if (!p.success) return bad();
+  // Samples are for trying the form: answer like the real thing, keep nothing.
+  if (isSampleId(p.data.invitationId))
+    return { status: 201, body: { rsvp: { id: "contoh", attendance: p.data.attendance, pax: p.data.attendance === "tidak" ? 0 : Math.max(1, p.data.pax) } } };
   if (!(await published(store, p.data.invitationId))) return missing;
   const rsvp = await store.createRsvp(p.data.invitationId, {
     guestCode: p.data.guestCode ?? null,
@@ -57,12 +61,15 @@ const publicWish = (w: { id: string; name: string; message: string; createdAt: s
 export async function postWish(store: Store, input: unknown): Promise<ApiResult> {
   const p = wishSchema.safeParse(input);
   if (!p.success) return bad();
+  if (isSampleId(p.data.invitationId))
+    return { status: 201, body: { wish: publicWish({ id: "contoh", name: p.data.name, message: p.data.message, createdAt: new Date().toISOString() }) } };
   if (!(await published(store, p.data.invitationId))) return missing;
   const wish = await store.createWish(p.data.invitationId, { name: p.data.name, message: p.data.message });
   return { status: 201, body: { wish: publicWish(wish) } };
 }
 
 export async function listWishes(store: Store, invitationId: string | null): Promise<ApiResult> {
+  if (isSampleId(invitationId)) return { status: 200, body: { wishes: [] } };
   if (!invitationId || !(await published(store, invitationId))) return missing;
   const wishes = (await store.listWishes(invitationId)).slice(0, 200).map(publicWish);
   return { status: 200, body: { wishes } };

@@ -1,5 +1,7 @@
 const RESERVED = new Set([
-  "edit", "dasbor", "masuk", "keluar", "api", "checkin", "template", "templates", "admin", "_next", "auth", "demo",
+  "edit", "dasbor", "masuk", "keluar", "api", "checkin", "template", "templates", "admin", "_next", "auth", "demo", "media",
+  // Template samples, served from the templates themselves (src/templates/samples.ts).
+  "contoh-cat-air", "contoh-rustic", "contoh-modern",
 ]);
 
 export function slugify(input: string): string {

@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { ComponentConfig } from "@puckeditor/core";
 import { useLook } from "./context";
 import { t } from "./i18n";
-import { type BaseProps, defaultAnimasi, defaultGaya, has, Heading, Section, withBase } from "./common";
+import { type BaseProps, defaultAnimasi, defaultGaya, Heading, Section, withBase } from "./common";
 
 export interface CountdownProps extends BaseProps {
   pembuka: string;

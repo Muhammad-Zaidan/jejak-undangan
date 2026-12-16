@@ -1,17 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { appMode, BROWSER_COOKIE, isBrowserId, newBrowserId, supabaseKeys } from "@/lib/mode";
 
 /**
- * With DATA_DRIVER=supabase, refresh the signed-in session cookie before owner pages render.
- * The local driver needs nothing here.
+ * Before owner pages render:
+ * - cloud: refresh the Supabase session cookie.
+ * - browser: give a first-time visitor their own private account, a random id kept in a cookie for a year.
  */
 export async function proxy(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (process.env.DATA_DRIVER !== "supabase" || !url || !key) return NextResponse.next();
+  const mode = appMode();
+  if (mode === "browser") return ensureBrowserAccount(request);
+  if (mode !== "cloud") return NextResponse.next();
 
+  const { url, anon } = supabaseKeys();
   let response = NextResponse.next({ request });
-  const sb = createServerClient(url, key, {
+  const sb = createServerClient(url, anon, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {
@@ -22,6 +25,22 @@ export async function proxy(request: NextRequest) {
     },
   });
   await sb.auth.getUser();
+  return response;
+}
+
+function ensureBrowserAccount(request: NextRequest) {
+  const have = request.cookies.get(BROWSER_COOKIE)?.value;
+  if (isBrowserId(have)) return NextResponse.next();
+  const id = newBrowserId();
+  request.cookies.set(BROWSER_COOKIE, id);
+  const response = NextResponse.next({ request });
+  response.cookies.set(BROWSER_COOKIE, id, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 400 * 86400,
+  });
   return response;
 }
 

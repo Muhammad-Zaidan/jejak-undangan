@@ -1,20 +1,18 @@
 import "server-only";
 import { localDataFile } from "./data-file";
+import { appMode } from "@/lib/mode";
 import { LocalStore } from "./local";
-import { seedIfEmpty } from "./seed";
 import type { Store } from "./types";
 
 let instance: Store | undefined;
 
 export async function getStore(): Promise<Store> {
   if (instance) return instance;
-  if (process.env.DATA_DRIVER === "supabase") {
+  if (appMode() === "cloud") {
     const { SupabaseStore } = await import("./supabase");
     instance = new SupabaseStore();
   } else {
-    const local = new LocalStore(localDataFile());
-    if (process.env.SEED_DEMO !== "0") await seedIfEmpty(local);
-    instance = local;
+    instance = new LocalStore(localDataFile());
   }
   return instance;
 }

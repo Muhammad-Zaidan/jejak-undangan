@@ -6,6 +6,7 @@ import { InvitationRenderer } from "@/components/InvitationRenderer";
 import { WATERMARK_URL } from "@/lib/site";
 import { getCurrentUser } from "@/lib/auth";
 import { loadGuest, loadInvitation } from "./data";
+import { isSampleId } from "@/templates/samples";
 
 type Props = PageProps<"/[slug]">;
 
@@ -37,7 +38,7 @@ export default async function InvitationPage({ params, searchParams }: Props) {
   if (!inv.published && !preview) notFound();
   const guest = await loadGuest(inv.id, first(query.to));
 
-  if (!preview)
+  if (!preview && !isSampleId(inv.id))
     after(async () => {
       const store = await getStore();
       await store.recordView(inv.id);

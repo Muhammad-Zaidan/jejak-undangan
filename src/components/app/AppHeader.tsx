@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { Brand } from "./Brand";
-import { supabaseEnabled } from "@/lib/supabase/server";
-import { localPassword, type User } from "@/lib/auth";
+import type { User } from "@/lib/auth";
+import { appMode } from "@/lib/mode";
 
 export function AppHeader({ user, children }: { user: User; children?: ReactNode }) {
-  const canSignOut = supabaseEnabled() || Boolean(localPassword());
+  const canSignOut = appMode() !== "browser";
   return (
     <header className="border-b border-rule">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-5 sm:px-8">

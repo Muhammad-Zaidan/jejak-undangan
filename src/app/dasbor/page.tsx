@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getStore } from "@/store";
 import { requireUser } from "@/lib/auth";
+import { appMode } from "@/lib/mode";
 import { inviteFace, longDate } from "@/lib/face";
 import { templates } from "@/templates";
 import { AppHeader } from "@/components/app/AppHeader";
@@ -32,6 +33,8 @@ export default async function Dashboard({ searchParams }: PageProps<"/dasbor">) 
             </p>
           </div>
         </div>
+
+        {appMode() === "browser" && <BrowserNote temporary={Boolean(process.env.VERCEL)} />}
 
         <NewInvitation templates={choices} startOpen={startOpen} />
 
@@ -97,5 +100,16 @@ function Card({ inv, stats }: { inv: Invitation; stats: InvitationStats }) {
         <DeleteButton id={inv.id} title={face.names || inv.title} />
       </div>
     </li>
+  );
+}
+
+/** Without Supabase there is no sign-in: say plainly where the work lives so nobody loses it by surprise. */
+function BrowserNote({ temporary }: { temporary: boolean }) {
+  return (
+    <p className="mb-8 max-w-2xl rounded-xl bg-card px-4 py-3 text-sm leading-relaxed text-ink-2 shadow-[inset_0_0_0_1px_var(--color-rule)]">
+      {temporary
+        ? "Ini mode coba. Undangan di sini terikat ke browser ini dan disimpan sementara, jadi bisa hilang. Begitu pemilik situs menyambungkan Supabase, kamu masuk dengan email dan undangan tersimpan permanen."
+        : "Tidak perlu akun: undanganmu terikat ke browser ini. Buka lagi dari browser yang sama untuk menyuntingnya."}
+    </p>
   );
 }

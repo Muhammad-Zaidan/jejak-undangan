@@ -3,18 +3,20 @@ import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 
-export const supabaseEnabled = () => process.env.DATA_DRIVER === "supabase";
+import { appMode, supabaseKeys } from "@/lib/mode";
 
-function env(name: string) {
-  const v = process.env[name];
-  if (!v) throw new Error(`${name} belum diisi. Lihat .env.example.`);
-  return v;
+export const supabaseEnabled = () => appMode() === "cloud";
+
+function keys() {
+  const k = supabaseKeys();
+  if (!k.url || !k.anon || !k.service) throw new Error("Kunci Supabase belum lengkap. Lihat README, bagian Vercel.");
+  return k;
 }
 
 /** Client acting as the signed-in visitor (RLS applies). */
 export async function supabaseServer() {
   const jar = await cookies();
-  return createServerClient(env("NEXT_PUBLIC_SUPABASE_URL"), env("NEXT_PUBLIC_SUPABASE_ANON_KEY"), {
+  return createServerClient(keys().url, keys().anon, {
     cookies: {
       getAll: () => jar.getAll(),
       setAll: (list) => {
@@ -30,7 +32,7 @@ export async function supabaseServer() {
 
 /** Service-role client for server-only work (guest-facing writes, storage signing). Never sent to the browser. */
 export function supabaseAdmin() {
-  return createClient(env("NEXT_PUBLIC_SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
+  return createClient(keys().url, keys().service, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

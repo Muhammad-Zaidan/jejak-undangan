@@ -13,7 +13,6 @@ export default async function Image() {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "72px 80px", background: "#16201b", color: "#fafbf9" }}>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 28 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} width={420} height={120} alt="" />
           <div style={{ fontSize: 54, fontWeight: 500, opacity: 0.75, marginBottom: 4 }}>Undangan</div>
         </div>

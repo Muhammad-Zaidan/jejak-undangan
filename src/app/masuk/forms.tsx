@@ -20,7 +20,7 @@ export function LocalForm({ lanjut }: { lanjut: string }) {
   );
 }
 
-export function EmailForm({ lanjut }: { lanjut: string }) {
+export function EmailForm({ lanjut, google }: { lanjut: string; google: boolean }) {
   const [state, action, pending] = useActionState<SignInState, FormData>(signInEmail, {});
   if (state.sent)
     return (
@@ -42,6 +42,8 @@ export function EmailForm({ lanjut }: { lanjut: string }) {
           {pending ? "Mengirim..." : "Kirim tautan masuk"}
         </button>
       </form>
+      {google && (
+      <>
       <div className="flex items-center gap-3 text-sm text-ink-3">
         <span className="h-px flex-1 bg-rule" />
         atau
@@ -59,6 +61,8 @@ export function EmailForm({ lanjut }: { lanjut: string }) {
           Lanjut dengan Google
         </button>
       </form>
+      </>
+      )}
     </div>
   );
 }

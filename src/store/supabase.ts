@@ -119,7 +119,7 @@ function fail(e: PostgrestError | null): asserts e is null {
 }
 
 /**
- * Store backed by Supabase Postgres, used when DATA_DRIVER=supabase.
+ * Store backed by Supabase Postgres, used when the Supabase keys are set (see lib/mode.ts).
  * Runs with the service role key on the server; callers check ownership first (see lib/owner.ts).
  */
 export class SupabaseStore implements Store {

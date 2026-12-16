@@ -25,38 +25,49 @@ npm install
 npm run dev
 ```
 
-Buka http://localhost:3000/dasbor. Tanpa pengaturan apa pun, aplikasi memakai driver lokal: semua data ada di `.data/db.json` dan berkas unggahan di `.data/uploads/`. Tiga undangan contoh dibuat otomatis (`/contoh-cat-air`, `/contoh-rustic`, `/contoh-modern`).
+Buka http://localhost:3000/dasbor. Tidak perlu mengisi apa pun. Tanpa pengaturan, aplikasi berjalan dalam **mode browser**: setiap pengunjung langsung dapat ruang kerja sendiri yang terikat ke cookie di browsernya. Tidak ada daftar akun dan tidak ada kata sandi, dan orang lain tidak bisa melihat atau menyunting undanganmu. Data ada di `.data/db.json` dan berkas unggahan di `.data/uploads/`.
 
-Driver lokal hanya punya satu pemilik dan tidak punya akun. Kalau dijalankan di server yang bisa diakses orang lain, isi `LOCAL_PASSWORD` di `.env.local` supaya dasbor dan editor terkunci.
+Tiga contoh (`/contoh-cat-air`, `/contoh-rustic`, `/contoh-modern`) dibuat langsung dari template, jadi selalu ada dengan pengaturan apa pun. RSVP dan ucapan di halaman contoh bisa dicoba tapi tidak disimpan.
 
-## Menjalankan dengan Supabase (untuk Vercel dan banyak pengguna)
+Kalau ingin satu pemilik saja di balik kata sandi, isi `LOCAL_PASSWORD`.
 
-Di Vercel, driver lokal menulis ke `/tmp`. Itu cukup untuk mencoba, tapi datanya hilang setiap server tidur dan tiap server punya salinan sendiri. Tanpa `LOCAL_PASSWORD`, dasbor di Vercel tertutup untuk semua orang, jadi orang asing tidak bisa menyunting. Untuk situs yang dipakai sungguhan, pakai Supabase:
+## Memasang di Vercel
 
-1. Buat proyek di [Supabase](https://supabase.com).
-2. Buka SQL Editor, tempel isi `supabase/migrations/0001_init.sql`, lalu jalankan. Ini membuat tabel, aturan akses (RLS), fungsi check-in, dan bucket penyimpanan `media`.
-3. Di Authentication, nyalakan Email (tautan masuk) dan, kalau mau, Google. Tambahkan `https://alamat-situsmu/auth/callback` ke Redirect URLs.
-4. Salin `.env.example` ke `.env.local` (atau ke Environment Variables di Vercel) dan isi:
+**Tidak ada variabel lingkungan yang wajib.** Impor repo ini di Vercel lalu deploy, dan situsnya langsung bisa dipakai dalam mode browser.
+
+Catatan mode browser di Vercel: data ditulis ke `/tmp`, yang hilang setiap server tidur dan tidak dibagi antar-server. Dasbor menampilkan peringatan ini ke pengguna. Cocok untuk mencoba, bukan untuk undangan sungguhan.
+
+Untuk data permanen dan masuk dengan email, sambungkan Supabase (paket gratis cukup):
+
+1. Buat proyek di [Supabase](https://supabase.com), atau pasang integrasi Supabase dari Marketplace Vercel supaya kuncinya terisi sendiri.
+2. Buka SQL Editor di Supabase, tempel isi `supabase/migrations/0001_init.sql`, lalu jalankan. Ini membuat tabel, aturan akses (RLS), fungsi check-in, dan bucket penyimpanan `media`.
+3. Di Authentication > URL Configuration, isi Site URL dengan alamat situsmu dan tambahkan `https://alamat-situsmu/auth/callback` ke Redirect URLs. Email (tautan masuk) sudah menyala bawaan.
+4. Isi variabel ini di Vercel (Settings > Environment Variables), lalu deploy ulang:
 
 ```
-DATA_DRIVER=supabase
 NEXT_PUBLIC_SUPABASE_URL=...
 NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 SUPABASE_SERVICE_ROLE_KEY=...
-NEXT_PUBLIC_SITE_URL=https://alamat-situsmu
 ```
+
+Begitu ketiganya ada, aplikasi otomatis pindah ke Supabase: pengguna masuk lewat tautan di email dan undangannya tersimpan permanen. Nama dari integrasi Vercel (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`) juga dikenali. Untuk tombol Google, nyalakan penyedia Google di Supabase lalu isi `NEXT_PUBLIC_AUTH_GOOGLE=1`.
 
 Server memakai service role key dan memeriksa kepemilikan di kode (`src/lib/owner.ts`, `src/lib/manage.ts`). RLS adalah kunci kedua: anon key tidak bisa membaca tabel apa pun, termasuk nomor telepon tamu, dan pengguna yang masuk hanya bisa menyentuh baris miliknya.
 
+Dua batas paket gratis Supabase: proyek dijeda setelah seminggu tanpa aktivitas (buka lagi dari dasbor Supabase), dan email bawaan hanya beberapa per jam. Untuk banyak pengguna, sambungkan SMTP sendiri di Authentication > Emails.
+
 ## Pengaturan
+
+Semuanya opsional.
 
 | Variabel | Kegunaan |
 | --- | --- |
-| `DATA_DRIVER` | `local` (bawaan) atau `supabase` |
-| `LOCAL_PASSWORD` | Kunci dasbor untuk driver lokal, kosongkan di komputer sendiri |
-| `LOCAL_DATA_FILE` | Lokasi berkas data lokal, bawaan `.data/db.json` |
-| `SEED_DEMO` | `0` untuk mulai tanpa undangan contoh |
-| `NEXT_PUBLIC_SITE_URL` | Alamat publik, dipakai di tautan tamu dan email masuk |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Ketiganya terisi: akun email dan data di Supabase |
+| `NEXT_PUBLIC_AUTH_GOOGLE` | `1` untuk menampilkan tombol masuk dengan Google |
+| `LOCAL_PASSWORD` | Tanpa Supabase: satu pemilik di balik kata sandi, bukan ruang per browser |
+| `LOCAL_DATA_FILE` | Lokasi berkas data lokal, bawaan `.data/db.json` (di Vercel `/tmp/jejak-undangan/db.json`) |
+| `DATA_DRIVER` | `local` untuk mengabaikan kunci Supabase yang ada |
+| `NEXT_PUBLIC_SITE_URL` | Alamat publik untuk tautan tamu dan email masuk. Kosong: alamat dari permintaan |
 | `NEXT_PUBLIC_WATERMARK_URL` | Tujuan tautan tanda di bawah undangan |
 
 ## Struktur
