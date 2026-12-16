@@ -1,8 +1,10 @@
 import { safeNext } from "@/lib/next-path";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Brand } from "@/components/app/Brand";
-import { getCurrentUser, localPassword } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
+import { localAccess } from "@/lib/local-access";
 import { supabaseEnabled } from "@/lib/supabase/server";
 import { LocalForm, EmailForm } from "./forms";
 
@@ -14,7 +16,9 @@ export default async function SignInPage({ searchParams }: PageProps<"/masuk">) 
   const failed = (await searchParams).gagal === "1";
   if (await getCurrentUser()) redirect(lanjut);
   const cloud = supabaseEnabled();
-  if (!cloud && !localPassword()) redirect(lanjut);
+  const access = cloud ? "password" : localAccess();
+  if (access === "open") redirect(lanjut);
+  const shut = access === "closed";
 
   return (
     <main className="min-h-dvh grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -22,15 +26,22 @@ export default async function SignInPage({ searchParams }: PageProps<"/masuk">) 
         <Brand />
         <div className="my-auto w-full max-w-sm py-16">
           <h1 className="text-[2rem] leading-tight font-semibold tracking-[-0.02em]">
-            {cloud ? "Masuk untuk menyusun undanganmu" : "Buka meja kerja"}
+            {cloud ? "Masuk untuk menyusun undanganmu" : shut ? "Meja kerja belum dibuka" : "Buka meja kerja"}
           </h1>
           <p className="mt-3 text-ink-2">
             {cloud
               ? "Kami kirim tautan masuk ke emailmu. Tidak perlu kata sandi."
-              : "Instalasi ini dikunci dengan kata sandi dari LOCAL_PASSWORD."}
+              : shut
+                ? "Situs ini sudah online, tapi belum punya cara masuk. Pemiliknya perlu mengisi LOCAL_PASSWORD atau menyambungkan Supabase di pengaturan Vercel."
+                : "Instalasi ini dikunci dengan kata sandi dari LOCAL_PASSWORD."}
           </p>
           {failed && <p className="mt-6 rounded-lg bg-seal/10 px-3 py-2 text-sm text-seal">Tautan itu sudah kedaluwarsa atau sudah dipakai. Minta yang baru.</p>}
-          <div className="mt-8">{cloud ? <EmailForm lanjut={lanjut} /> : <LocalForm lanjut={lanjut} />}</div>
+          {!shut && <div className="mt-8">{cloud ? <EmailForm lanjut={lanjut} /> : <LocalForm lanjut={lanjut} />}</div>}
+          {shut && (
+            <Link href="/contoh-cat-air" className="ui-btn mt-8 h-11 px-5">
+              Lihat contoh undangan
+            </Link>
+          )}
         </div>
         <p className="text-sm text-ink-3">Gratis dan open source.</p>
       </section>

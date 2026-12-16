@@ -1,5 +1,5 @@
 import "server-only";
-import path from "node:path";
+import { localDataFile } from "./data-file";
 import { LocalStore } from "./local";
 import { seedIfEmpty } from "./seed";
 import type { Store } from "./types";
@@ -12,7 +12,7 @@ export async function getStore(): Promise<Store> {
     const { SupabaseStore } = await import("./supabase");
     instance = new SupabaseStore();
   } else {
-    const local = new LocalStore(process.env.LOCAL_DATA_FILE ?? path.join(process.cwd(), ".data", "db.json"));
+    const local = new LocalStore(localDataFile());
     if (process.env.SEED_DEMO !== "0") await seedIfEmpty(local);
     instance = local;
   }

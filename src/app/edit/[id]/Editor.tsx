@@ -7,7 +7,7 @@ import { Puck, type Data } from "@puckeditor/core";
 import { ArrowLeft, Check, CircleAlert, Eye, Loader2, Users, MessageSquareHeart } from "lucide-react";
 import { normalizeDoc, puckConfig, sectionsOf } from "@/blocks/registry";
 import { saveInvitation, setPublished } from "@/app/actions";
-import { Seal } from "@/components/app/Brand";
+import { JejakMark } from "@/components/app/Brand";
 
 type SaveState = { kind: "saved"; at: string } | { kind: "dirty" } | { kind: "saving" } | { kind: "error"; message: string };
 
@@ -171,7 +171,7 @@ function EditorBar(p: {
       <Link href="/dasbor" className="ui-btn ui-btn-quiet h-9 px-2.5" aria-label="Kembali ke dasbor">
         <ArrowLeft size={18} />
       </Link>
-      <Seal size={24} />
+      <JejakMark className="size-6 text-ink" />
       <div className="min-w-0">
         <p className="truncate text-sm leading-tight font-semibold">{p.title}</p>
         <SaveLine save={p.save} onRetry={p.onRetry} />

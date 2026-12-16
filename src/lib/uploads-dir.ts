@@ -1,5 +1,5 @@
 import "server-only";
 import path from "node:path";
+import { localDataFile } from "@/store/data-file";
 
-export const uploadsDir = () =>
-  path.join(path.dirname(process.env.LOCAL_DATA_FILE ?? path.join(process.cwd(), ".data", "db.json")), "uploads");
+export const uploadsDir = () => path.join(path.dirname(localDataFile()), "uploads");

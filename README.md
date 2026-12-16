@@ -31,7 +31,7 @@ Driver lokal hanya punya satu pemilik dan tidak punya akun. Kalau dijalankan di 
 
 ## Menjalankan dengan Supabase (untuk Vercel dan banyak pengguna)
 
-Driver lokal menulis ke disk, jadi tidak cocok untuk Vercel. Untuk situs publik pakai Supabase:
+Di Vercel, driver lokal menulis ke `/tmp`. Itu cukup untuk mencoba, tapi datanya hilang setiap server tidur dan tiap server punya salinan sendiri. Tanpa `LOCAL_PASSWORD`, dasbor di Vercel tertutup untuk semua orang, jadi orang asing tidak bisa menyunting. Untuk situs yang dipakai sungguhan, pakai Supabase:
 
 1. Buat proyek di [Supabase](https://supabase.com).
 2. Buka SQL Editor, tempel isi `supabase/migrations/0001_init.sql`, lalu jalankan. Ini membuat tabel, aturan akses (RLS), fungsi check-in, dan bucket penyimpanan `media`.
@@ -84,4 +84,6 @@ npm run build      # build produksi
 
 ## Lisensi
 
-MIT. Lihat `LICENSE`.
+Kode: MIT. Lihat `LICENSE`.
+
+Logo Jejak (`public/brand`, `src/app/icon.png`, `src/app/apple-icon.png`, `src/app/og-logo.png`) milik Jejak Zaidan dan tidak termasuk lisensi MIT. Kalau kamu memakai kode ini untuk produkmu sendiri, ganti logonya.

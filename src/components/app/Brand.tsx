@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-/** Wax-seal mark: the one ornament the app chrome allows itself. */
+/** Wax-seal mark: drawn on the envelope illustrations only. */
 export function Seal({ size = 28, letter = "J" }: { size?: number; letter?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden className="shrink-0">
@@ -16,11 +16,32 @@ export function Seal({ size = 28, letter = "J" }: { size?: number; letter?: stri
   );
 }
 
+/** The Jejak wordmark (public/brand/jejak-word.png), drawn in the current text colour, with its red dot over the K. */
+export function JejakLogo({ className = "h-5" }: { className?: string }) {
+  return (
+    <span role="img" aria-label="Jejak" className={`jj-logo ${className}`}>
+      <span className="jj-word" aria-hidden />
+      <span className="jj-dot" aria-hidden />
+    </span>
+  );
+}
+
+/** The J and its dot, for tight spots like the editor bar. */
+export function JejakMark({ className = "size-7" }: { className?: string }) {
+  return (
+    <span role="img" aria-label="Jejak" className={`jj-mark ${className}`}>
+      <span className="jj-j" aria-hidden />
+      <span className="jj-dot" aria-hidden />
+    </span>
+  );
+}
+
 export function Brand({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-2.5 font-semibold tracking-[-0.01em]">
-      <Seal />
-      <span className="text-[1.05rem]">Jejak Undangan</span>
+    <Link href={href} className="inline-flex items-center gap-2.5" aria-label="Jejak Undangan, halaman depan">
+      <JejakLogo className="h-[1.15rem]" />
+      <span aria-hidden className="h-4 w-px bg-rule" />
+      <span className="text-[1.02rem] font-medium tracking-[-0.01em] text-ink-2">Undangan</span>
     </Link>
   );
 }

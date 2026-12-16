@@ -212,3 +212,11 @@ body {
   --puck-color-text-secondary: var(--color-ink-2);
   --puck-color-text-muted: var(--color-ink-3);
 }
+
+/* Jejak logo, as on jejakzaidan.vercel.app: the wordmark and J are masks in currentColor, the dot keeps its red. */
+.jj-logo { position: relative; display: inline-block; aspect-ratio: 1200 / 333; }
+.jj-word { position: absolute; inset: 0; background: currentColor; -webkit-mask: url(/brand/jejak-word.png) center / 100% 100% no-repeat; mask: url(/brand/jejak-word.png) center / 100% 100% no-repeat; }
+.jj-dot { position: absolute; left: 85.75%; top: 13.5%; width: 6.25%; aspect-ratio: 1; border-radius: 50%; background: #ff4b2b; }
+.jj-mark { position: relative; display: inline-block; aspect-ratio: 1; }
+.jj-j { position: absolute; left: 12%; bottom: 8%; height: 72%; aspect-ratio: 707 / 1216; background: currentColor; -webkit-mask: url(/brand/jejak-j.png) center / contain no-repeat; mask: url(/brand/jejak-j.png) center / contain no-repeat; }
+.jj-mark .jj-dot { left: auto; right: 10%; top: 6%; width: 22%; }

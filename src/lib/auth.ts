@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { LOCAL_USER_ID } from "@/store/seed";
 import { supabaseEnabled, supabaseServer } from "./supabase/server";
 import { verifySession } from "./session";
+import { localAccess } from "./local-access";
 
 export interface User {
   id: string;
@@ -24,10 +25,11 @@ export async function getCurrentUser(): Promise<User | null> {
     const meta = data.user.user_metadata as { full_name?: string; name?: string } | undefined;
     return { id: data.user.id, email: data.user.email ?? null, name: meta?.full_name ?? meta?.name ?? null };
   }
-  const pw = localPassword();
-  if (pw) {
+  const access = localAccess();
+  if (access === "closed") return null;
+  if (access === "password") {
     const jar = await cookies();
-    if (!verifySession(pw, jar.get(LOCAL_COOKIE)?.value)) return null;
+    if (!verifySession(localPassword(), jar.get(LOCAL_COOKIE)?.value)) return null;
   }
   return { id: LOCAL_USER_ID, email: null, name: "Pemilik" };
 }
