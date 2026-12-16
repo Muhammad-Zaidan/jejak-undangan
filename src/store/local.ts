@@ -2,6 +2,7 @@ import { promises as fs, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { customAlphabet, nanoid } from "nanoid";
 import { isValidSlug } from "@/lib/slug";
+import { tallyRsvps } from "./tally";
 import {
   InvalidSlugError,
   SlugTakenError,
@@ -256,10 +257,7 @@ export class LocalStore implements Store {
       guests: guests.length,
       opened: guests.filter((g) => g.openedAt).length,
       checkedIn: guests.filter((g) => g.checkedInAt).length,
-      rsvpHadir: rsvps.filter((r) => r.attendance === "hadir").length,
-      rsvpTidak: rsvps.filter((r) => r.attendance === "tidak").length,
-      rsvpRagu: rsvps.filter((r) => r.attendance === "ragu").length,
-      pax: rsvps.filter((r) => r.attendance === "hadir").reduce((n, r) => n + r.pax, 0),
+      ...tallyRsvps(rsvps),
       wishes: db.wishes.filter((w) => w.invitationId === invitationId && !w.hidden).length,
       views: db.views[invitationId] ?? 0,
     };

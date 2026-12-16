@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jejak Undangan
 
-## Getting Started
+Platform undangan pernikahan digital yang bisa disusun sendiri, gratis dan open source.
 
-First, run the development server:
+Setiap undangan dibangun dari blok: sampul amplop, hitung mundur, mempelai, acara, galeri, kisah cinta, hadiah, RSVP, ucapan, dan lainnya. Blok bisa ditambah, dibuang, digeser, dan masing-masing punya pengaturan latar, jarak, dan animasi sendiri. Tiga template awal (Cat air, Rustic, Modern) sudah membawa animasi pembuka dan transisi.
+
+Dibuat oleh [Jejak Zaidan](https://jejakzaidan.vercel.app). Setiap undangan menyertakan tanda kecil di bagian bawah yang menautkan ke situs itu.
+
+## Isi
+
+- Editor seret dan lepas berbasis [Puck](https://puckeditor.com), dengan pratinjau ponsel, tablet, dan layar lebar, serta simpan otomatis.
+- 19 jenis blok, tema warna dan huruf yang bisa diubah, tata letak layar lebar dua kolom.
+- Tautan pribadi per tamu (`/nama-undangan?to=kode`) yang menyapa tamu dengan namanya.
+- Impor tamu dari CSV atau tempel dari Excel, tombol kirim WhatsApp dengan pesan yang bisa diubah, unduh daftar tautan.
+- RSVP, ucapan dan doa (bisa disembunyikan), unduh konfirmasi sebagai CSV.
+- QR check-in: tamu yang konfirmasi hadir mendapat QR, penerima tamu memindainya dari halaman Check-in.
+- Unggah foto, lagu, dan video.
+
+## Menjalankan di komputer sendiri
+
+Butuh Node.js 20 atau lebih baru.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000/dasbor. Tanpa pengaturan apa pun, aplikasi memakai driver lokal: semua data ada di `.data/db.json` dan berkas unggahan di `.data/uploads/`. Tiga undangan contoh dibuat otomatis (`/contoh-cat-air`, `/contoh-rustic`, `/contoh-modern`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Driver lokal hanya punya satu pemilik dan tidak punya akun. Kalau dijalankan di server yang bisa diakses orang lain, isi `LOCAL_PASSWORD` di `.env.local` supaya dasbor dan editor terkunci.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Menjalankan dengan Supabase (untuk Vercel dan banyak pengguna)
 
-## Learn More
+Driver lokal menulis ke disk, jadi tidak cocok untuk Vercel. Untuk situs publik pakai Supabase:
 
-To learn more about Next.js, take a look at the following resources:
+1. Buat proyek di [Supabase](https://supabase.com).
+2. Buka SQL Editor, tempel isi `supabase/migrations/0001_init.sql`, lalu jalankan. Ini membuat tabel, aturan akses (RLS), fungsi check-in, dan bucket penyimpanan `media`.
+3. Di Authentication, nyalakan Email (tautan masuk) dan, kalau mau, Google. Tambahkan `https://alamat-situsmu/auth/callback` ke Redirect URLs.
+4. Salin `.env.example` ke `.env.local` (atau ke Environment Variables di Vercel) dan isi:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+DATA_DRIVER=supabase
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+SUPABASE_SERVICE_ROLE_KEY=...
+NEXT_PUBLIC_SITE_URL=https://alamat-situsmu
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Server memakai service role key dan memeriksa kepemilikan di kode (`src/lib/owner.ts`, `src/lib/manage.ts`). RLS adalah kunci kedua: anon key tidak bisa membaca tabel apa pun, termasuk nomor telepon tamu, dan pengguna yang masuk hanya bisa menyentuh baris miliknya.
 
-## Deploy on Vercel
+## Pengaturan
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Variabel | Kegunaan |
+| --- | --- |
+| `DATA_DRIVER` | `local` (bawaan) atau `supabase` |
+| `LOCAL_PASSWORD` | Kunci dasbor untuk driver lokal, kosongkan di komputer sendiri |
+| `LOCAL_DATA_FILE` | Lokasi berkas data lokal, bawaan `.data/db.json` |
+| `SEED_DEMO` | `0` untuk mulai tanpa undangan contoh |
+| `NEXT_PUBLIC_SITE_URL` | Alamat publik, dipakai di tautan tamu dan email masuk |
+| `NEXT_PUBLIC_WATERMARK_URL` | Tujuan tautan tanda di bawah undangan |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Struktur
+
+```
+src/blocks/      blok undangan (tampilan + pengaturan Puck), registry.ts mendaftarkan semuanya
+src/templates/   template awal sebagai data
+src/theme/       palet, huruf, dan preset tema
+src/store/       antarmuka penyimpanan, driver lokal dan Supabase
+src/lib/         logika yang diuji: kepemilikan, tamu, unggahan, CSV, WhatsApp
+src/app/         halaman: undangan publik, dasbor, editor, tamu, respon, check-in
+```
+
+Menambah blok baru: buat berkas di `src/blocks/`, ekspor `ComponentConfig`, lalu daftarkan di `src/blocks/registry.ts`.
+
+## Perintah
+
+```bash
+npm run dev        # server pengembangan
+npm test           # uji (vitest)
+npm run typecheck  # pemeriksaan TypeScript
+npm run lint       # ESLint
+npm run build      # build produksi
+```
+
+## Lisensi
+
+MIT. Lihat `LICENSE`.

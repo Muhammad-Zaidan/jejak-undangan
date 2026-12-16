@@ -20,7 +20,7 @@ export default async function GuestsPage({ params }: PageProps<"/edit/[id]/tamu"
   if (!inv) notFound();
   const [guests, rsvps, origin] = await Promise.all([store.listGuests(id), store.listRsvps(id), siteOrigin()]);
   const answer = new Map<string, (typeof rsvps)[number]>();
-  for (const r of rsvps) if (r.guestId) answer.set(r.guestId, r); // newest wins: list is oldest first
+  for (const r of rsvps) if (r.guestId && !answer.has(r.guestId)) answer.set(r.guestId, r); // list is newest first, keep each guest's latest
   const face = inviteFace(inv.doc, inv.title);
   const rows: GuestRow[] = guests.map((g) => ({
     id: g.id,

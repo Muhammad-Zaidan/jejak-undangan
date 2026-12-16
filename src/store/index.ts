@@ -10,7 +10,7 @@ export async function getStore(): Promise<Store> {
   if (instance) return instance;
   if (process.env.DATA_DRIVER === "supabase") {
     const { SupabaseStore } = await import("./supabase");
-    instance = new SupabaseStore() as unknown as Store;
+    instance = new SupabaseStore();
   } else {
     const local = new LocalStore(process.env.LOCAL_DATA_FILE ?? path.join(process.cwd(), ".data", "db.json"));
     if (process.env.SEED_DEMO !== "0") await seedIfEmpty(local);

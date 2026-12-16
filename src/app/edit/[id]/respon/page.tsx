@@ -28,7 +28,7 @@ export default async function ResponsesPage({ params }: PageProps<"/edit/[id]/re
   if (!inv) notFound();
   const [stats, rsvps, wishes] = await Promise.all([store.stats(id), store.listRsvps(id), store.listWishes(id, { includeHidden: true })]);
   const face = inviteFace(inv.doc, inv.title);
-  const newest = [...rsvps].reverse();
+  const newest = rsvps; // store lists newest first
   const figures = [
     { n: stats.rsvpHadir, label: "akan hadir", note: `${stats.pax} orang termasuk pendamping` },
     { n: stats.rsvpRagu, label: "masih ragu" },
@@ -87,7 +87,7 @@ export default async function ResponsesPage({ params }: PageProps<"/edit/[id]/re
         <section aria-labelledby="ucapan">
           <h2 id="ucapan" className="text-lg font-semibold tracking-[-0.01em]">Ucapan dan doa</h2>
           <p className="mt-1 text-sm text-ink-2">Sembunyikan ucapan yang tidak pantas. Tamu lain tidak akan melihatnya.</p>
-          <WishList id={id} wishes={[...wishes].reverse().map((w) => ({ ...w, when: when(w.createdAt) }))} />
+          <WishList id={id} wishes={wishes.map((w) => ({ ...w, when: when(w.createdAt) }))} />
         </section>
       </div>
     </ManageShell>
