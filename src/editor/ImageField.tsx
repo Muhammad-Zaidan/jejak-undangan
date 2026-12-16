@@ -18,20 +18,26 @@ export function ImageInput({
 }) {
   const file = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  const [message, setMessage] = useState("");
   const isVideo = accept.startsWith("video") || /\.(mp4|webm|mov)(\?|$)/i.test(value ?? "");
   const isAudio = accept.startsWith("audio");
 
   async function upload(f: File) {
     setState("busy");
     try {
-      const body = new FormData();
-      body.append("file", f);
-      const res = await fetch("/api/upload", { method: "POST", body });
-      if (!res.ok) throw new Error(await res.text());
-      const { url } = (await res.json()) as { url: string };
-      onChange(url);
+      const sign = await fetch("/api/upload/sign", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ type: f.type, size: f.size }),
+      });
+      const signed = (await sign.json()) as { error?: string; method: string; url: string; headers: Record<string, string>; publicUrl: string };
+      if (!sign.ok) throw new Error(signed.error ?? "Unggahan gagal.");
+      const put = await fetch(signed.url, { method: signed.method, headers: signed.headers, body: f });
+      if (!put.ok) throw new Error("Unggahan terputus. Coba lagi.");
+      onChange(signed.publicUrl);
       setState("idle");
-    } catch {
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Unggahan gagal.");
       setState("error");
     }
   }
@@ -66,11 +72,11 @@ export function ImageInput({
             {state === "busy" ? "Mengunggah…" : "Unggah berkas"}
           </button>
           {value ? (
-            <button type="button" onClick={() => onChange("")} style={{ background: "none", border: 0, color: "#8a3b2b", cursor: "pointer" }}>
+            <button type="button" onClick={() => onChange("")} style={{ background: "none", border: 0, color: "#8c1d2c", cursor: "pointer" }}>
               Hapus
             </button>
           ) : null}
-          {state === "error" ? <span style={{ color: "#8a3b2b" }}>Unggahan gagal. Coba berkas yang lebih kecil.</span> : null}
+          {state === "error" ? <span style={{ color: "#8c1d2c" }}>{message}</span> : null}
           <input
             ref={file}
             type="file"

@@ -13,7 +13,8 @@ import { wishesConfig } from "./wishes";
 import { bottomNavConfig, NAV_TYPES } from "./nav";
 import { loveStoryConfig } from "./story";
 import { liveStreamConfig } from "./live";
-import { WATERMARK_TYPE, watermarkConfig } from "./watermark";
+import { watermarkConfig } from "./watermark";
+import { ensureWatermark as ensureWatermarkPlain } from "@/lib/doc";
 import { defaultRootProps, rootConfig } from "./root";
 
 export const components = {
@@ -61,16 +62,8 @@ export function sectionsOf(doc: Pick<Data, "content">): { id: string; type: stri
     .map((b) => ({ id: b.props.id as string, type: b.type }));
 }
 
-/**
- * The maker's mark is not optional: if a document lacks the Watermark block
- * (old data, hand-edited JSON) it is appended; if it is not last it is moved last.
- */
 export function ensureWatermark<D extends Pick<Data, "content">>(doc: D): D {
-  const content = [...(doc.content ?? [])];
-  const idx = content.findIndex((b) => b.type === WATERMARK_TYPE);
-  const mark = idx >= 0 ? content.splice(idx, 1)[0] : { type: WATERMARK_TYPE, props: { id: "watermark", ...(watermarkConfig.defaultProps ?? {}) } };
-  content.push(mark);
-  return { ...doc, content };
+  return ensureWatermarkPlain(doc, { ...(watermarkConfig.defaultProps ?? {}) });
 }
 
 const NESTED = new Set(["gaya", "animasi"]);

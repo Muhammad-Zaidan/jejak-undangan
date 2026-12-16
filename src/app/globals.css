@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f4efe6;
-  --color-paper-2: #ebe4d8;
-  --color-card: #fbf8f2;
-  --color-ink: #1c1a16;
-  --color-ink-2: #4a453c;
-  --color-ink-3: #8b8477;
-  --color-rule: #ddd4c4;
-  --color-clay: #9b4a32;
-  --color-clay-2: #7d3a26;
-  --color-moss: #3f5a3c;
+  /* app chrome: a stationer's desk, cool paper, green-black ink, wax-seal red */
+  --color-desk: #e7ebe8;
+  --color-desk-2: #dde3df;
+  --color-card: #fafbf9;
+  --color-ink: #16201b;
+  --color-ink-2: #46524c;
+  --color-ink-3: #7b8781;
+  --color-rule: #c9d2cd;
+  --color-seal: #8c1d2c;
+  --color-seal-2: #6e1421;
+  --color-brass: #a6834b;
+  --color-ok: #2f6b4f;
 
-  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-app: var(--font-app), ui-sans-serif, system-ui, sans-serif;
 
   /* invitation-scoped tokens, set per theme on .inv */
   --font-display: var(--f-display);
@@ -26,14 +27,86 @@ html {
 }
 
 body {
-  background: var(--color-paper);
+  background: var(--color-desk);
   color: var(--color-ink);
-  font-family: var(--font-sans);
+  font-family: var(--font-app);
+  font-optical-sizing: auto;
 }
 
 ::selection {
-  background: var(--color-clay);
+  background: var(--color-seal);
   color: var(--color-card);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-seal);
+  outline-offset: 2px;
+}
+
+/* ---------- app chrome primitives ---------- */
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 550;
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+  transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+  white-space: nowrap;
+}
+.ui-btn:hover {
+  box-shadow: inset 0 0 0 1px var(--color-ink-3);
+}
+.ui-btn:active {
+  transform: translateY(1px);
+}
+.ui-btn:disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.ui-btn-seal {
+  background: var(--color-seal);
+  color: #fff7f2;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+}
+.ui-btn-seal:hover {
+  background: var(--color-seal-2);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+}
+.ui-btn-quiet {
+  background: transparent;
+  box-shadow: none;
+}
+.ui-btn-quiet:hover {
+  background: var(--color-desk-2);
+  box-shadow: none;
+}
+.ui-input {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 0.85rem;
+  border-radius: 0.6rem;
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+  font: inherit;
+  color: inherit;
+  outline: none;
+  transition: box-shadow 0.2s;
+}
+.ui-input:focus {
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+}
+.ui-label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--color-ink-2);
 }
 
 /* ---------- invitation canvas ---------- */
@@ -52,13 +125,7 @@ body {
   font-family: var(--f-script);
   font-weight: 400;
 }
-.inv .eyebrow {
-  font-family: var(--f-body);
-  text-transform: uppercase;
-  letter-spacing: 0.32em;
-  font-size: 0.68rem;
-  color: var(--c-muted);
-}
+
 .inv .btn {
   display: inline-flex;
   align-items: center;
@@ -123,4 +190,25 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ---------- Puck editor, dressed in the app's own colours ---------- */
+.ju-editor {
+  --puck-font-family: var(--font-app), ui-sans-serif, system-ui, sans-serif;
+  --puck-color-interactive: var(--color-ink);
+  --puck-color-interactive-hover: #2a3631;
+  --puck-color-interactive-active: #000;
+  --puck-color-interactive-soft: var(--color-desk-2);
+  --puck-color-interactive-soft-hover: #d3dad6;
+  --puck-color-interactive-subtle: var(--color-desk);
+  --puck-color-focus-ring: var(--color-seal);
+  --puck-color-selection-border: var(--color-seal);
+  --puck-color-selection-bg: color-mix(in srgb, var(--color-seal) 8%, transparent);
+  --puck-color-line-placeholder: var(--color-seal);
+  --puck-color-surface-muted: var(--color-desk);
+  --puck-color-surface-subtle: #f1f4f2;
+  --puck-color-border: var(--color-rule);
+  --puck-color-text: var(--color-ink);
+  --puck-color-text-secondary: var(--color-ink-2);
+  --puck-color-text-muted: var(--color-ink-3);
 }

@@ -4,7 +4,7 @@ import type { ComponentConfig, PuckContext } from "@puckeditor/core";
 import { runtimeOf, useLook } from "./context";
 import { Ornament } from "./ornaments";
 
-export const WATERMARK_TYPE = "Watermark";
+export { WATERMARK_TYPE } from "@/lib/doc";
 
 export interface WatermarkProps {
   terimaKasih: string;

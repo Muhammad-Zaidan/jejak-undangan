@@ -9,8 +9,7 @@ import {
   Manrope,
   Italiana,
   DM_Sans,
-  Instrument_Serif,
-  Geist,
+  Bricolage_Grotesque,
 } from "next/font/google";
 
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["300", "400", "500", "600"], style: ["normal", "italic"], variable: "--font-cormorant", display: "swap" });
@@ -23,11 +22,11 @@ const bodoni = Bodoni_Moda({ subsets: ["latin"], style: ["normal", "italic"], va
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
 const italiana = Italiana({ subsets: ["latin"], weight: "400", variable: "--font-italiana", display: "swap" });
 const dmsans = DM_Sans({ subsets: ["latin"], variable: "--font-dmsans", display: "swap" });
-const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument", display: "swap" });
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+/** App chrome (dashboard, editor, landing): one characterful grotesque, widths and optical sizes do the work. */
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-app", display: "swap" });
 
 export const fontVariables = [
-  cormorant, pinyon, karla, fraunces, allura, lora, bodoni, manrope, italiana, dmsans, instrument, geist,
+  cormorant, pinyon, karla, fraunces, allura, lora, bodoni, manrope, italiana, dmsans, bricolage,
 ]
   .map((f) => f.variable)
   .join(" ");

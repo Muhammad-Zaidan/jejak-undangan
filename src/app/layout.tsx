@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Susun undangan pernikahan digital yang bergerak indah, gratis dan open source.",
 };
 
-export const viewport: Viewport = { themeColor: "#f4efe6" };
+export const viewport: Viewport = { themeColor: "#e7ebe8" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

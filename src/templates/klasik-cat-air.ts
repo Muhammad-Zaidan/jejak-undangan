@@ -5,7 +5,7 @@ export const klasikCatAir = buildDoc({
   title: "Pernikahan Nadia & Fawwaz",
   names: "Nadia & Fawwaz",
   blocks: [
-    ["Cover", { gaya: "amplop", pembuka: "Pernikahan", nama: "Nadia & Fawwaz", inisial: "NF" }],
+    ["Cover", { gaya: "amplop", pembuka: "Pernikahan", nama: "Nadia & Fawwaz", tanggal: "2027-06-12", inisial: "NF" }],
     ["Music"],
     ["Hero", { tata: "teks", pembuka: "Kami akan menikah" }],
     ["Quote", gaya({ latar: "surface" })],
