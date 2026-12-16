@@ -1,3 +1,4 @@
+import { safeNext } from "@/lib/next-path";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Brand } from "@/components/app/Brand";
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "Masuk", robots: { index: false } };
 
 export default async function SignInPage({ searchParams }: PageProps<"/masuk">) {
   const raw = (await searchParams).lanjut;
-  const lanjut = typeof raw === "string" && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/dasbor";
+  const lanjut = safeNext(raw);
   const failed = (await searchParams).gagal === "1";
   if (await getCurrentUser()) redirect(lanjut);
   const cloud = supabaseEnabled();

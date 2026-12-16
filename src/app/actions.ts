@@ -1,5 +1,6 @@
 "use server";
 
+import { safeNext } from "@/lib/next-path";
 import { cookies } from "next/headers";
 import { siteOrigin } from "@/lib/origin";
 import { revalidatePath } from "next/cache";
@@ -14,10 +15,6 @@ import { supabaseEnabled, supabaseServer } from "@/lib/supabase/server";
 type Result<T = object> = owner.Result<T>;
 const SIGNED_OUT = { ok: false as const, error: "Sesi berakhir. Masuk lagi untuk menyimpan." };
 
-const safeNext = (v: FormDataEntryValue | null) => {
-  const s = typeof v === "string" ? v : "";
-  return s.startsWith("/") && !s.startsWith("//") ? s : "/dasbor";
-};
 
 // ---------- sign in ----------
 
