@@ -13,8 +13,8 @@ export async function seedIfEmpty(store: Store, ownerId = LOCAL_USER_ID) {
     await store.setPublished(inv.id, true);
     if (t.id === "klasik-cat-air") {
       await store.addGuests(inv.id, [
-        { name: "Bu Sri Wahyuni", phone: "081234567890", group: "Keluarga" },
-        { name: "Mas Dimas Prakoso", phone: "+62 813-1111-2222", group: "Teman kampus" },
+        { name: "Bu Sri Wahyuni", phone: "6281234567890", group: "Keluarga" },
+        { name: "Mas Dimas Prakoso", phone: "6281311112222", group: "Teman kampus" },
         { name: "Tim Proyek Arunika", phone: null, group: "Kantor" },
       ]);
     }

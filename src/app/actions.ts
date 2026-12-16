@@ -1,11 +1,13 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
+import { siteOrigin } from "@/lib/origin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getStore } from "@/store";
 import { getCurrentUser, LOCAL_COOKIE, localPassword } from "@/lib/auth";
 import * as owner from "@/lib/owner";
+import * as manage from "@/lib/manage";
 import { samePassword, signSession } from "@/lib/session";
 import { supabaseEnabled, supabaseServer } from "@/lib/supabase/server";
 
@@ -40,12 +42,6 @@ export async function signInLocal(_: SignInState, form: FormData): Promise<SignI
   redirect(safeNext(form.get("lanjut")));
 }
 
-async function origin() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? "http";
-  return process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || `${proto}://${host}`;
-}
 
 export async function signInEmail(_: SignInState, form: FormData): Promise<SignInState> {
   if (!supabaseEnabled()) return { error: "Masuk lewat email butuh Supabase." };
@@ -55,7 +51,7 @@ export async function signInEmail(_: SignInState, form: FormData): Promise<SignI
   const sb = await supabaseServer();
   const { error } = await sb.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: `${await origin()}/auth/callback?lanjut=${encodeURIComponent(next)}` },
+    options: { emailRedirectTo: `${await siteOrigin()}/auth/callback?lanjut=${encodeURIComponent(next)}` },
   });
   if (error) return { error: "Tautan belum terkirim. Coba lagi sebentar." };
   return { sent: email };
@@ -67,7 +63,7 @@ export async function signInGoogle(form: FormData) {
   const sb = await supabaseServer();
   const { data } = await sb.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${await origin()}/auth/callback?lanjut=${encodeURIComponent(next)}` },
+    options: { redirectTo: `${await siteOrigin()}/auth/callback?lanjut=${encodeURIComponent(next)}` },
   });
   if (data.url) redirect(data.url);
 }
@@ -125,4 +121,44 @@ export async function deleteInvitation(id: string): Promise<Result> {
   const r = await owner.remove(await getStore(), user, id);
   if (r.ok) revalidatePath("/dasbor");
   return r;
+}
+
+// ---------- guests, wishes, check-in ----------
+
+export async function importGuestsAction(id: string, text: string) {
+  const user = await getCurrentUser();
+  if (!user) return SIGNED_OUT;
+  const r = await manage.importGuests(await getStore(), user, id, text);
+  if (r.ok) revalidatePath(`/edit/${id}/tamu`);
+  return r;
+}
+
+export async function addGuestAction(id: string, input: { name: string; phone?: string; group?: string }) {
+  const user = await getCurrentUser();
+  if (!user) return SIGNED_OUT;
+  const r = await manage.addGuest(await getStore(), user, id, input);
+  if (r.ok) revalidatePath(`/edit/${id}/tamu`);
+  return r.ok ? { ok: true as const } : r;
+}
+
+export async function deleteGuestAction(id: string, guestId: string) {
+  const user = await getCurrentUser();
+  if (!user) return SIGNED_OUT;
+  const r = await manage.deleteGuest(await getStore(), user, id, guestId);
+  if (r.ok) revalidatePath(`/edit/${id}/tamu`);
+  return r;
+}
+
+export async function hideWishAction(id: string, wishId: string, hidden: boolean) {
+  const user = await getCurrentUser();
+  if (!user) return SIGNED_OUT;
+  const r = await manage.hideWish(await getStore(), user, id, wishId, hidden);
+  if (r.ok) revalidatePath(`/edit/${id}/respon`);
+  return r;
+}
+
+export async function checkInAction(id: string, token: string) {
+  const user = await getCurrentUser();
+  if (!user) return SIGNED_OUT;
+  return manage.checkInGuest(await getStore(), user, id, token);
 }

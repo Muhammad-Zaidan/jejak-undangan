@@ -1,9 +1,11 @@
+import { normalizePhone } from "./phone";
+
 export function fillTemplate(template: string, vars: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (m, key: string) => (key in vars ? vars[key] : m));
 }
 
 export function waLink(phone: string | null, message: string): string {
-  return `https://wa.me/${phone ?? ""}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${normalizePhone(phone ?? "") ?? ""}?text=${encodeURIComponent(message)}`;
 }
 
 export const DEFAULT_WA_TEMPLATE = `Kepada Yth.

@@ -54,6 +54,7 @@ describe("wa", () => {
 
   it("opens the contact picker when there is no phone", () => {
     expect(waLink(null, "hai")).toBe("https://wa.me/?text=hai");
+    expect(waLink("0812-1111-2222", "hai")).toBe("https://wa.me/6281211112222?text=hai");
   });
 });
 
