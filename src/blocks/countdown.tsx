@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { ComponentConfig } from "@puckeditor/core";
 import { useLook } from "./context";
@@ -31,6 +31,15 @@ export function calendarLink(title: string, start: Date, hours = 3, location = "
   return `https://calendar.google.com/calendar/render?${q.toString()}`;
 }
 
+const subscribe = (cb: () => void) => {
+  const h = window.setInterval(cb, 1000);
+  return () => window.clearInterval(h);
+};
+/** Current time rounded to the second; null during server render so markup matches. */
+function useSecond(): number | null {
+  return useSyncExternalStore(subscribe, () => Math.floor(Date.now() / 1000) * 1000, () => null);
+}
+
 function Digit({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex flex-col items-center">
@@ -56,13 +65,7 @@ function Digit({ value, label }: { value: string; label: string }) {
 function Countdown(p: CountdownProps & { id: string }) {
   const { lang } = useLook();
   const target = parseLocal(p.waktu);
-  const [now, setNow] = useState<number | null>(null);
-
-  useEffect(() => {
-    setNow(Date.now());
-    const h = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(h);
-  }, []);
+  const now = useSecond();
 
   if (!target) return <></>;
   const diff = now == null ? null : Math.max(0, target.getTime() - now);

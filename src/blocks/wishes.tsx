@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { ComponentConfig, PuckContext } from "@puckeditor/core";
 import { runtimeOf, useLook } from "./context";
@@ -44,18 +44,24 @@ function Wishes(p: WishesProps & { id: string; puck: PuckContext }) {
   const [message, setMessage] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "error">("idle");
 
-  const load = useCallback(async () => {
-    if (preview) return;
-    const res = await fetch(`/api/wishes?invitationId=${encodeURIComponent(rt.invitationId!)}`, { cache: "no-store" });
-    if (res.ok) setItems(((await res.json()) as { wishes: WishItem[] }).wishes);
-  }, [preview, rt.invitationId]);
-
   useEffect(() => {
-    void load();
-    if (preview) return;
-    const h = window.setInterval(() => void load(), 20000);
-    return () => window.clearInterval(h);
-  }, [load, preview]);
+    if (preview || !rt.invitationId) return;
+    let alive = true;
+    const url = `/api/wishes?invitationId=${encodeURIComponent(rt.invitationId)}`;
+    const tick = () =>
+      fetch(url, { cache: "no-store" })
+        .then((r) => (r.ok ? (r.json() as Promise<{ wishes: WishItem[] }>) : null))
+        .then((j) => {
+          if (alive && j) setItems(j.wishes);
+        })
+        .catch(() => undefined);
+    void tick();
+    const h = window.setInterval(tick, 20000);
+    return () => {
+      alive = false;
+      window.clearInterval(h);
+    };
+  }, [preview, rt.invitationId]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

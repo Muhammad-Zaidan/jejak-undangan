@@ -54,8 +54,7 @@ function SessionCard({ s, zona, showMap }: { s: Session; zona: string; showMap: 
       {has(s.tanggal) ? <p className="mt-4 font-medium">{formatDate(s.tanggal, lang)}</p> : null}
       {has(s.mulai) ? (
         <p className="mt-1 text-sm opacity-80">
-          {s.mulai}
-          {has(s.selesai) ? `–${s.selesai}` : ""} {zona}
+          {`${s.mulai}${has(s.selesai) ? `–${s.selesai}` : ""}${zona ? ` ${zona}` : ""}`}
         </p>
       ) : null}
       {has(s.tempat) || has(s.alamat) ? (
