@@ -23,7 +23,7 @@ const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", displa
 const italiana = Italiana({ subsets: ["latin"], weight: "400", variable: "--font-italiana", display: "swap" });
 const dmsans = DM_Sans({ subsets: ["latin"], variable: "--font-dmsans", display: "swap" });
 /** App chrome (dashboard, editor, landing): one characterful grotesque, widths and optical sizes do the work. */
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-app", display: "swap" });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz", "wdth"], variable: "--font-app", display: "swap" });
 
 export const fontVariables = [
   cormorant, pinyon, karla, fraunces, allura, lora, bodoni, manrope, italiana, dmsans, bricolage,
