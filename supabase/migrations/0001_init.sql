@@ -110,6 +110,10 @@ create policy "owner manages wishes" on public.wishes
 
 revoke all on public.invitations, public.guests, public.rsvps, public.wishes from anon;
 
+-- Supabase projects made since 30 May 2026 grant nothing on new tables, not even to the server's own role.
+grant select, insert, update, delete on public.invitations, public.guests, public.rsvps, public.wishes to service_role;
+grant execute on function public.record_view(uuid), public.mark_opened(uuid), public.check_in(uuid, text) to service_role;
+
 -- Uploaded photos, songs and clips. Public to read (they appear on public invitations);
 -- writes happen only through signed upload URLs the server hands out.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

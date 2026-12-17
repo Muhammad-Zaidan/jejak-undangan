@@ -54,7 +54,7 @@ Begitu ketiganya ada, aplikasi otomatis pindah ke Supabase: pengguna masuk lewat
 
 Server memakai service role key dan memeriksa kepemilikan di kode (`src/lib/owner.ts`, `src/lib/manage.ts`). RLS adalah kunci kedua: anon key tidak bisa membaca tabel apa pun, termasuk nomor telepon tamu, dan pengguna yang masuk hanya bisa menyentuh baris miliknya.
 
-Dua batas paket gratis Supabase: proyek dijeda setelah seminggu tanpa aktivitas (buka lagi dari dasbor Supabase), dan email bawaan hanya beberapa per jam. Untuk banyak pengguna, sambungkan SMTP sendiri di Authentication > Emails.
+Dua batas paket gratis Supabase: proyek dijeda setelah seminggu tanpa aktivitas (buka lagi dari dasbor Supabase), dan email bawaan hanya terkirim ke anggota tim proyek Supabase-mu, paling banyak 2 per jam. Supaya orang lain bisa masuk, sambungkan SMTP sendiri di Authentication > Emails.
 
 ## Pengaturan
 
